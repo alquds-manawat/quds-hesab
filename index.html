@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حسابات محل القدس — تقفيل اليوم</title>
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:#0b3d2e;color:#fff;padding:16px 14px 40px}
+h1{font-size:24px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:#d8c98a;margin-bottom:16px;font-size:14px}
+.card{background:#fff;color:#14201b;border-radius:16px;padding:16px;margin:0 auto 14px;max-width:560px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.card h2{font-size:17px;margin:0 0 12px;color:#0b3d2e}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.row label{flex:1;font-size:15px}
+.row input{width:150px;padding:10px;border:1.5px solid #cbd5d1;border-radius:10px;font-size:16px;text-align:left;direction:ltr}
+.res{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e2e8e5;font-size:16px}
+.res b{color:#0b3d2e}
+.big{font-size:20px}
+.diff-ok{background:#e6f6ec;border:1.5px solid #1d9d57;color:#0d6e3a;border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-top:12px}
+.diff-bad{background:#fdecec;border:1.5px solid #d33;color:#a00;border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-top:12px}
+.diff-plus{background:#eef4ff;border:1.5px solid #2b6cb0;color:#1a4e7a;border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-top:12px}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn-gold{background:#d8b64a;color:#14201b}
+.btn-green{background:#1d9d57;color:#fff}
+.hist{font-size:14px;color:#334}
+.hist div{padding:8px 0;border-bottom:1px dashed #e2e8e5}
+.note{font-size:13px;color:#667;text-align:center}
+</style>
+</head>
+<body>
+<h1>حسابات محل القدس</h1>
+<div class="sub">تقفيل اليوم — إدخال يدوي من غير قراءة</div>
+
+<div class="card">
+<h2>رأس المال والأرباح</h2>
+<div class="row"><label>رأس المال الأساسي</label><input id="capital" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>أرباح الشهر لحد النهاردة</label><input id="profit" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>مصاريف نثرية</label><input id="expenses" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>مكسب اتوزع / هيتوزع للناس</label><input id="payout" type="number" inputmode="decimal" step="any"></div>
+</div>
+
+<div class="card">
+<h2>الموجود فعلاً</h2>
+<div class="row"><label>النقدية (الدرج)</label><input id="cash" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>الفلوس اللي على المحافظ</label><input id="wallets" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>رصيد انستاباي</label><input id="instapay" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>الرصيد اللي على فوري</label><input id="fawry" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>ماي فوري</label><input id="myfawry" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>الرصيد اللي على أوباي</label><input id="opay" type="number" inputmode="decimal" step="any"></div>
+<div class="row"><label>الأواجل</label><input id="def" type="number" inputmode="decimal" step="any"></div>
+</div>
+
+<div class="card">
+<h2>النتيجة</h2>
+<div class="res"><span>صافي الأواجل</span><b id="rDef">0</b></div>
+<div class="res"><span>صافي الربح بعد المصاريف</span><b id="rNet">0</b></div>
+<div class="res"><span>نصيبك من المكسب (النص)</span><b id="rHalf">0</b></div>
+<div class="res"><span>النص التاني من المكسب</span><b id="rHalf2">0</b></div>
+<div class="res big"><span>المتوقع</span><b id="rExp">0</b></div>
+<div class="res big"><span>الموجود فعلاً</span><b id="rGrand">0</b></div>
+<div id="diffBox" class="diff-ok">الحساب مظبوط ✅</div>
+<button class="btn-gold" id="saveBtn">حفظ تقفيل النهاردة</button>
+<button class="btn-green" id="copyBtn">نسخ ملخص التقفيل</button>
+<div class="note">الأرقام بتتحفظ على موبايلك تلقائياً</div>
+</div>
+
+<div class="card">
+<h2>تقفيلات محفوظة</h2>
+<div class="hist" id="hist"><div>لسه مفيش تقفيلات محفوظة</div></div>
+</div>
+
+<script>
+var KEY='quds_hesab_v1', HKEY='quds_hesab_hist_v1';
+var fields=['capital','profit','expenses','payout','cash','wallets','instapay','fawry','myfawry','opay','def'];
+var defaults={capital:511040.5};
+function $(id){return document.getElementById(id)}
+function val(id){var v=parseFloat($(id).value);return isNaN(v)?0:v}
+function fmt(n){return n.toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م'}
+function calc(){
+  var def=val('def');
+  var grand=val('cash')+val('wallets')+val('instapay')+val('fawry')+val('myfawry')+val('opay')+def;
+  var exp=val('capital')+val('profit')-val('expenses')-val('payout');
+  var net=val('profit')-val('expenses');
+  var diff=Math.round((grand-exp)*100)/100;
+  $('rDef').textContent=fmt(def);
+  $('rNet').textContent=fmt(net);
+  $('rHalf').textContent=fmt(net/2);
+  $('rHalf2').textContent=fmt(net/2);
+  $('rExp').textContent=fmt(exp);
+  $('rGrand').textContent=fmt(grand);
+  var box=$('diffBox');
+  if(diff>0){box.className='diff-plus';box.textContent='زيادة '+fmt(diff)}
+  else if(diff<0){box.className='diff-bad';box.textContent='عجز '+fmt(-diff)}
+  else{box.className='diff-ok';box.textContent='الحساب مظبوط ✅'}
+  var data={};fields.forEach(function(f){data[f]=$(f).value});
+  localStorage.setItem(KEY,JSON.stringify(data));
+  return {def:def,grand:grand,exp:exp,net:net,diff:diff};
+}
+function load(){
+  var data={};try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  fields.forEach(function(f){$(f).value=(data[f]!==undefined&&data[f]!=='')?data[f]:(defaults[f]||'')});
+  fields.forEach(function(f){$(f).addEventListener('input',calc)});
+  calc();renderHist();
+}
+function renderHist(){
+  var h=[];try{h=JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){}
+  if(!h.length){$('hist').innerHTML='<div>لسه مفيش تقفيلات محفوظة</div>';return}
+  $('hist').innerHTML=h.slice().reverse().map(function(x){
+    return '<div><b>'+x.date+'</b> — الموجود '+fmt(x.grand)+' — المتوقع '+fmt(x.exp)+' — '+(x.diff>0?'زيادة '+fmt(x.diff):x.diff<0?'عجز '+fmt(-x.diff):'مظبوط ✅')+'</div>';
+  }).join('');
+}
+$('saveBtn').addEventListener('click',function(){
+  var r=calc();
+  var h=[];try{h=JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){}
+  var d=new Date();
+  var date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  h=h.filter(function(x){return x.date!==date});
+  h.push({date:date,grand:r.grand,exp:r.exp,diff:r.diff});
+  localStorage.setItem(HKEY,JSON.stringify(h));
+  renderHist();alert('اتحفظ تقفيل النهاردة ✅');
+});
+$('copyBtn').addEventListener('click',function(){
+  var r=calc();
+  var t='تقفيل محل القدس\nالنقدية: '+fmt(val('cash'))+'\nالمحافظ: '+fmt(val('wallets'))+'\nانستاباي: '+fmt(val('instapay'))+'\nفوري: '+fmt(val('fawry'))+'\nماي فوري: '+fmt(val('myfawry'))+'\nأوباي: '+fmt(val('opay'))+'\nصافي الأواجل: '+fmt(r.def)+'\nالموجود فعلاً: '+fmt(r.grand)+'\nالمتوقع: '+fmt(r.exp)+'\n'+(r.diff>0?'زيادة '+fmt(r.diff):r.diff<0?'عجز '+fmt(-r.diff):'الحساب مظبوط ✅');
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){alert('اتنسخ الملخص ✅')})}
+  else{prompt('انسخ الملخص:',t)}
+});
+load();
+</script>
+</body>
+</html>
